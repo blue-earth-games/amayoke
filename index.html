@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雨よけ自転車</title>
+<meta name="claude:search" content="一人称視点で自転車に乗り、雨の街のコースを走りながら落ちてくる雨粒を全部よけるブラウザゲーム。地面の影の輪で落下地点が分かり、速さとハンドルで避ける。対向車や路上駐車の車にもぶつからないようにゴールを目指す。3Dのランナー・よけゲー。">
+<meta name="description" content="雨粒を全部よけて自転車で帰る一人称3Dゲーム。 / Dodge every raindrop on your bike ride home.">
+<meta name="theme-color" content="#24313f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:title" content="雨よけ自転車 / Rain Dodge Bike">
+<meta property="og:description" content="雨粒を全部よけて自転車で帰る一人称3Dゲーム">
+<meta property="og:image" content="https://blue-earth-games.github.io/amayoke/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 雨の日の帰り道、ちょっとスリル
+   IDEA: 濡れた街を自転車で走る一人称の画面そのもの
+   PICTURE: 全画面の3D、手前にハンドル
+   COLOUR and TYPE: 灰青の雨空、黄色い傘色のアクセント、M PLUS Rounded
+   LAYOUT: 全画面ゲーム、上にHUD、中央にカード */
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#8f99a3;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none}
+canvas{display:block}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 16px;pointer-events:none;text-shadow:0 1px 3px #0008}
+#bar{flex:1 1 160px;height:10px;background:#0004;border-radius:6px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ffd23f}
+.pill{background:#0005;border-radius:20px;padding:4px 12px;font-size:15px;white-space:nowrap}
+#flash{position:fixed;inset:0;background:#4aa3ff;opacity:0;pointer-events:none;transition:opacity .4s}
+#ov{position:fixed;inset:0;display:grid;place-items:center;background:#1c2530aa;padding:16px}
+#ov[hidden]{display:none}
+.card{max-width:440px;background:#24313f;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px #0007}
+h1{margin:0 0 8px;font-size:clamp(32px,7vw,46px);line-height:1.05;color:#ffd23f}
+.card p{margin:8px 0;font-size:16px;line-height:1.6}
+.keys{font-size:14px;opacity:.85}
+button{margin-top:14px;font:800 18px "M PLUS Rounded 1c",sans-serif;min-height:48px;padding:0 32px;border:0;border-radius:24px;background:#ffd23f;color:#24313f;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#ov{overflow-y:auto}
+.card{max-height:calc(100vh - 32px);overflow-y:auto}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+button.alt{background:#0000;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55;padding:0 18px;font-size:15px}
+#best{font-size:14px;color:#ffd23f}
+.badges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+.badges span{font-size:12px;line-height:1.3;padding:6px 2px;border-radius:8px;background:#0003;opacity:.4}
+.badges span.on{opacity:1;background:#ffd23f22;box-shadow:inset 0 0 0 1px #ffd23f}
+.share{margin-top:12px}
+.share[hidden]{display:none}
+.share a,.kofi{display:inline-block;margin:4px;padding:10px 16px;border-radius:10px;color:#fff;text-decoration:none;font-weight:800;box-shadow:inset 0 0 0 2px #ffffff55}
+.kofi{display:block;margin-top:14px}
+#bell{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);margin:0;padding:0;width:56px;min-height:56px;border-radius:50%;font-size:26px;background:#0005;color:#fff}
+#bell[hidden]{display:none}
+</style>
+</head>
+<body>
+<div id="hud"><span class="pill" id="dist">0m</span><div id="bar"><i></i></div><span class="pill" id="spd">0 km/h</span><span class="pill" id="wet"></span></div>
+<div id="flash"></div>
+<button id="bell" type="button" aria-label="ベル" hidden>🔔</button>
+<div id="ov"><div class="card">
+  <h1 id="t"></h1>
+  <p id="m"></p>
+  <p class="keys" id="k1"></p>
+  <p class="keys" id="k2"></p>
+  <p id="best"></p>
+  <div class="share" id="share" hidden><a id="shX" target="_blank" rel="noopener">X</a><a id="shLine" target="_blank" rel="noopener">LINE</a></div>
+  <button id="go"></button>
+  <div class="row"><button id="snd" class="alt" type="button"></button><button id="lang" class="alt" type="button"></button></div>
+  <div class="badges" id="badges"></div>
+  <a class="kofi" id="kofi" href="https://ko-fi.com/blueearthgames" target="_blank" rel="noopener"></a>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const V3 = THREE.Vector3, R = Math.random;
+const ROAD = 6, LIVES = 3;
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x8f99a3);
+scene.fog = new THREE.Fog(0x8f99a3, 25, 160);
+const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 400);
+scene.add(camera);
+scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x3a4048, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 0.5); sun.position.set(30, 60, 20); scene.add(sun);
+const mat = c => new THREE.MeshLambertMaterial({color:c});
+
+// コース：曲がりくねった約1500mの道
+const curve = new THREE.CatmullRomCurve3([[0,0],[0,-200],[80,-380],[60,-560],[-60,-720],[-80,-900],[20,-1060],[0,-1250],[0,-1480]].map(([x,z]) => new V3(x,0,z)));
+curve.arcLengthDivisions = 3000;
+const L = curve.getLength(), GOAL = L - 25;
+const P = new V3(), T = new V3();
+function toWorld(s, x, y, out) {
+  const u = Math.min(Math.max(s / L, 0), 1);
+  curve.getPointAt(u, P); curve.getTangentAt(u, T);
+  return out.set(P.x - T.z * x, y, P.z + T.x * x); // 右方向 = (-t.z, 0, t.x)
+}
+function heading(s) { curve.getTangentAt(Math.min(Math.max(s / L, 0), 1), T); return Math.atan2(-T.x, -T.z); }
+{ // 座標変換の自己チェック：右方向が進行方向と直交し、長さ1
+  const a = toWorld(500, 0, 0, new V3()), b = toWorld(500, 1, 0, new V3());
+  console.assert(Math.abs(a.distanceTo(b) - 1) < 1e-3 && Math.abs(b.sub(a).dot(T)) < 1e-6, 'toWorld right vector broken');
+}
+
+// 道に沿った帯（道路・歩道）
+function ribbon(a, b, y, color) {
+  const N = 800, pos = [], idx = [], A = new V3(), B = new V3();
+  for (let i = 0; i <= N; i++) {
+    const s = i / N * L;
+    toWorld(s, a, y, A); toWorld(s, b, y, B);
+    pos.push(A.x, A.y, A.z, B.x, B.y, B.z);
+    if (i < N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const m = new THREE.Mesh(g, mat(color)); m.material.side = THREE.DoubleSide; scene.add(m);
+}
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 2000), mat(0x56604f));
+ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.05, -740); scene.add(ground);
+ribbon(-ROAD, ROAD, 0.01, 0x3b4046);
+ribbon(-ROAD - 3, -ROAD, 0.12, 0x8a8f96); ribbon(ROAD, ROAD + 3, 0.12, 0x8a8f96);
+ribbon(-ROAD + 0.2, -ROAD + 0.35, 0.02, 0xeeeeee); ribbon(ROAD - 0.35, ROAD - 0.2, 0.02, 0xeeeeee);
+
+const tmp = new V3(), dummy = new THREE.Object3D();
+// 中央の破線
+const dashN = Math.floor(L / 8), dash = new THREE.InstancedMesh(new THREE.BoxGeometry(0.18, 0.02, 3), mat(0xffd23f), dashN);
+for (let i = 0; i < dashN; i++) { toWorld(i * 8, 0, 0.02, dummy.position); dummy.rotation.set(0, heading(i * 8), 0); dummy.updateMatrix(); dash.setMatrixAt(i, dummy.matrix); }
+scene.add(dash);
+// 両側の建物
+const bN = Math.floor(L / 14) * 2, bld = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), bN);
+const bCol = [0xb8b2a7, 0x9aa5ad, 0xc9b79c, 0x7f8a93, 0xa89c94, 0xd0cbc2], c = new THREE.Color();
+for (let i = 0; i < bN; i++) {
+  const s = (i >> 1) * 14 + R() * 4, side = i & 1 ? 1 : -1, w = 8 + R() * 5, h = 6 + R() * 22;
+  toWorld(s, side * (ROAD + 6 + w / 2), h / 2, dummy.position);
+  dummy.rotation.set(0, heading(s), 0); dummy.scale.set(w, h, 10); dummy.updateMatrix();
+  bld.setMatrixAt(i, dummy.matrix); bld.setColorAt(i, c.setHex(bCol[i % bCol.length]));
+}
+scene.add(bld);
+// ゴールのアーチ
+{
+  const g = new THREE.Group(), red = mat(0xe8483b);
+  for (const x of [-ROAD - 1, ROAD + 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6, 0.6), red); p.position.set(x, 3, 0); g.add(p); }
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2 * ROAD + 3, 1.4, 0.6), mat(0xffd23f)); top.position.y = 6.3; g.add(top);
+  toWorld(GOAL, 0, 0, g.position); g.rotation.y = heading(GOAL); scene.add(g);
+}
+
+// ハンドル（カメラに付ける）
+const bars = new THREE.Group();
+{
+  const metal = mat(0x2b2f36), grip = mat(0x111111);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.62), metal); bar.rotation.z = Math.PI / 2; bars.add(bar);
+  for (const x of [-0.33, 0.33]) { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14), grip); g.rotation.z = Math.PI / 2; g.position.x = x; bars.add(g); }
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4), metal); stem.position.set(0, -0.2, 0.05); bars.add(stem);
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.04), mat(0xffd23f)); bell.position.set(-0.2, 0.04, 0); bars.add(bell);
+  bars.position.set(0, -0.4, -0.7); camera.add(bars);
+}
+
+// 車
+const carCols = [0xd9d9d9, 0x2f5fa8, 0xb83a32, 0x222222, 0xf2f2f2, 0x5c7d4e];
+function makeCar(col) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 4.2), mat(col)); body.position.y = 0.6; g.add(body);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 2.2), mat(0x33404d)); cab.position.set(0, 1.3, 0.2); g.add(cab);
+  const lamp = (z, hex) => { for (const x of [-0.6, 0.6]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.15, 0.05), new THREE.MeshBasicMaterial({color:hex})); l.position.set(x, 0.7, z); g.add(l); } };
+  lamp(-2.11, 0xfff4c0); lamp(2.11, 0xff3030);
+  scene.add(g); return g;
+}
+const cars = [];
+const addCar = (s, x, v) => cars.push({s, x, v, m: makeCar(carCols[cars.length % carCols.length])});
+for (let i = 0; i < 6; i++) addCar(0, 3, -14);           // 対向車（右車線）
+for (let s = 90; s < GOAL - 40; s += 70 + R() * 70) {     // 左側：路上駐車 or ゆっくり走る車
+  if (R() < 0.7) addCar(s, -4, 0); else addCar(s, -3, 4);
+}
+const start0 = cars.map(k => k.s);
+
+// 雨粒と落下地点の影
+const dropGeo = new THREE.SphereGeometry(0.22, 10, 8), dropMat = new THREE.MeshLambertMaterial({color:0x9fd3ff, emissive:0x2a5c88});
+const ringGeo = new THREE.RingGeometry(0.25, 0.6, 24);
+const drops = [];
+for (let i = 0; i < 220; i++) {
+  const m = new THREE.Mesh(dropGeo, dropMat); m.scale.set(1, 2.6, 1);
+  const r = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:0x9fd3ff, transparent:true, depthWrite:false}));
+  r.rotation.x = -Math.PI / 2; m.visible = r.visible = false; scene.add(m, r);
+  drops.push({m, r, on:false, s:0, x:0, y:0, y0:1, vy:0});
+}
+
+// 状態
+const $ = id => document.getElementById(id);
+const keys = {};
+let state = 'title', ps, px, v, hits, steer, touch = 0, spawnAcc, last = 0, time, dryAt;
+// ===== 言語：サイトと共通の設定（beg-lang） =====
+const store = (k, val) => { try { if (val === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(val)); } catch (e) { return null; } };
+let lang = 'ja'; try { lang = localStorage.getItem('beg-lang') || (/^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en'); } catch (e) {}
+const URL_GAME = 'https://blue-earth-games.github.io/amayoke/';
+const TX = {
+  ja: { title: '雨よけ自転車', intro: '雨粒を1つもあたらずにゴールまで走りきろう。地面の影の輪がこい所に、もうすぐ雨粒が落ちてくる。対向車と止まっている車にも注意！',
+    k1: '← → / A D：ハンドル　↑ W：加速　↓ S：ブレーキ　B：ベル<br>スマホ：画面の左/右をタッチで曲がる', k2: '3回あたるとずぶ濡れでゲームオーバー',
+    start: 'スタート', again: 'もう一回', sOn: '音：ON', sOff: '音：OFF', langBtn: 'EN', kofi: '☕ 開発者を応援する（$1〜）', bell: 'ベル',
+    wet: (h, n) => `濡れ ${h}/${n}`, soaked: 'ずぶ濡れ…', soakedM: (m, n) => `${m}m 地点で ${n} 回雨粒にあたってしまった。`,
+    crash: 'ガシャーン！', crashM: m => `${m}m 地点で車にぶつかってしまった。`, goal: 'ゴール！', perfect: 'パーフェクト！',
+    goalM: (s, h) => `${s}秒でゴール。雨粒にあたったのは ${h} 回。次は全部よけてみよう！`, perfectM: s => `${s}秒で、雨粒を1つもあたらずに走りきった！`,
+    best: b => `ベスト：${b.dist}m` + (b.time ? `　最速ゴール：${b.time}秒` : '') + (b.perfect ? `　パーフェクト ${b.perfect}回` : ''),
+    shGoal: (s, h) => h ? `雨よけ自転車を${s}秒でゴール！（濡れ${h}回）` : `雨よけ自転車で雨粒を1つもあたらずに${s}秒でゴール！☔`,
+    shFail: m => `雨よけ自転車、${m}m地点でリタイア…`, shTail: '\n雨粒を全部よけて自転車で帰るゲーム。あなたは濡れずに帰れる？\n#雨よけ自転車',
+    badges: ['初ゴール', 'パーフェクト', '濡れずに500m', '濡れずに1000m', '2分30秒以内にゴール', 'ベルを10回', '車にぶつかる', '10回走る'] },
+  en: { title: 'Rain Dodge Bike', intro: 'Ride to the goal without getting hit by a single raindrop. Where a shadow ring darkens on the road, a drop is about to land. Watch out for oncoming and parked cars too!',
+    k1: '← → / A D: steer　↑ W: speed up　↓ S: brake　B: bell<br>Phone: touch the left/right half of the screen', k2: 'Get hit 3 times and you are soaked. Game over.',
+    start: 'Start', again: 'Ride again', sOn: 'Sound: ON', sOff: 'Sound: OFF', langBtn: '日本語', kofi: '☕ Support the developer ($1+)', bell: 'Bell',
+    wet: (h, n) => `Wet ${h}/${n}`, soaked: 'Soaked...', soakedM: (m, n) => `Hit by ${n} raindrops at ${m}m.`,
+    crash: 'Crash!', crashM: m => `You hit a car at ${m}m.`, goal: 'Goal!', perfect: 'Perfect!',
+    goalM: (s, h) => `Finished in ${s}s, hit by ${h} raindrop${h > 1 ? 's' : ''}. Try dodging them all next time!`, perfectM: s => `Finished in ${s}s without a single raindrop!`,
+    best: b => `Best: ${b.dist}m` + (b.time ? `　Fastest goal: ${b.time}s` : '') + (b.perfect ? `　Perfects: ${b.perfect}` : ''),
+    shGoal: (s, h) => h ? `I finished Rain Dodge Bike in ${s}s (hit ${h} times)!` : `I dodged every raindrop in Rain Dodge Bike and finished in ${s}s! ☔`,
+    shFail: m => `I made it to ${m}m in Rain Dodge Bike...`, shTail: '\nRide home and dodge every raindrop. Can you stay dry?\n#RainDodgeBike',
+    badges: ['First goal', 'Perfect', 'Dry for 500m', 'Dry for 1000m', 'Goal in 2:30', 'Ring the bell 10x', 'Hit a car', 'Ride 10 times'] }
+};
+const tr = k => TX[lang][k];
+// ===== 記録と実績 =====
+const best = store('amayoke-best') || {dist: 0, time: 0, perfect: 0, runs: 0, bells: 0};
+const owned = new Set(store('amayoke-badges') || []);
+function earn(i) { if (owned.has(i)) return; owned.add(i); store('amayoke-badges', [...owned]); snd('badge'); }
+function drawCard() {
+  document.documentElement.lang = lang; document.title = tr('title');
+  $('k1').innerHTML = tr('k1'); $('k2').textContent = tr('k2'); $('kofi').textContent = tr('kofi');
+  $('snd').textContent = soundOn ? tr('sOn') : tr('sOff'); $('lang').textContent = tr('langBtn'); $('bell').setAttribute('aria-label', tr('bell'));
+  $('best').textContent = best.runs ? tr('best')(best) : '';
+  $('badges').innerHTML = tr('badges').map((b, i) => `<span class="${owned.has(i) ? 'on' : ''}">${b}</span>`).join('');
+}
+let endKey = null; // 終わったときの表示を言語切替でも描き直せるように覚えておく
+function showEnd() {
+  const [kind, a, b] = endKey;
+  $('t').textContent = tr(kind); $('m').textContent = tr(kind + 'M')(a, b);
+  const t = (kind === 'goal' || kind === 'perfect' ? tr('shGoal')(a, kind === 'goal' ? b : 0) : tr('shFail')(a)) + tr('shTail');
+  $('shX').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(t) + '&url=' + encodeURIComponent(URL_GAME);
+  $('shLine').href = 'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(URL_GAME) + '&text=' + encodeURIComponent(t);
+  $('share').hidden = false; $('go').textContent = tr('again');
+}
+function showTitle() { $('t').textContent = tr('title'); $('m').textContent = tr('intro'); $('go').textContent = tr('start'); $('share').hidden = true; }
+function reset() {
+  ps = 0; px = -3; v = 7; hits = 0; steer = 0; spawnAcc = 0; time = 0; dryAt = 0;
+  for (const d of drops) d.on = d.m.visible = d.r.visible = false;
+  cars.forEach((k, i) => k.s = k.v < 0 ? 120 + i * 70 + R() * 40 : start0[i]);
+}
+function end(kind, a, b) {
+  state = 'over'; bgmStop(); $('bell').hidden = true;
+  const m = Math.floor(Math.min(ps, GOAL)), dry = hits ? dryAt : m;
+  best.runs++; best.dist = Math.max(best.dist, m);
+  if (kind === 'goal' || kind === 'perfect') {
+    best.time = best.time ? Math.min(best.time, a) : a; earn(0);
+    if (kind === 'perfect') { best.perfect++; earn(1); }
+    if (a <= 150) earn(4);
+    snd('goal');
+  } else snd(kind);
+  if (dry >= 500) earn(2); if (dry >= 1000) earn(3); if (kind === 'crash') earn(6); if (best.runs >= 10) earn(7);
+  store('amayoke-best', best);
+  endKey = [kind, a, b]; showEnd(); drawCard(); $('ov').hidden = false; $('go').focus();
+}
+$('go').onclick = () => { ensureAC(); bgmStart(); reset(); state = 'play'; $('ov').hidden = true; $('bell').hidden = false; };
+$('snd').onclick = () => { soundOn = !soundOn; store('amayoke-sound', soundOn); if (MASTER) MASTER.gain.value = soundOn ? 1 : 0; drawCard(); };
+$('lang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('beg-lang', lang); } catch (e) {} drawCard(); endKey ? showEnd() : showTitle(); $('wet').textContent = tr('wet')(hits || 0, LIVES); };
+function ring() { snd('bell'); best.bells++; store('amayoke-best', best); if (best.bells >= 10) earn(5); }
+$('bell').onclick = e => { e.currentTarget.blur(); ring(); };
+// ===== 音（効果音もBGMもその場で合成） =====
+let AC = null, MASTER = null, MUS = null, RAIN = null, NOISE = null, soundOn = store('amayoke-sound') !== false;
+function ensureAC() {
+  if (!AC) { try {
+    AC = new (window.AudioContext || window.webkitAudioContext)();
+    MASTER = AC.createGain(); MASTER.gain.value = soundOn ? 1 : 0; MASTER.connect(AC.destination);
+    MUS = AC.createGain(); MUS.gain.value = 0.5; MUS.connect(MASTER);
+    NOISE = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); const a = NOISE.getChannelData(0); for (let i = 0; i < a.length; i++) a[i] = R() * 2 - 1;
+    // 雨音：ずっと鳴らしておき、音量だけ雨の強さに合わせる
+    const s = AC.createBufferSource(), f = AC.createBiquadFilter(); s.buffer = NOISE; s.loop = true; f.type = 'bandpass'; f.frequency.value = 2500; f.Q.value = 0.5;
+    RAIN = AC.createGain(); RAIN.gain.value = 0; s.connect(f); f.connect(RAIN); RAIN.connect(MASTER); s.start();
+  } catch (e) { return false; } }
+  if (AC.state === 'suspended') AC.resume(); return true;
+}
+function osc(f, t, d, vol, type = 'triangle', f2, dest) {
+  const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(dest || MASTER); o.start(t); o.stop(t + d + 0.03);
+}
+function burst(t, d, vol, freq, type = 'lowpass') {
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NOISE; f.type = type; f.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(MASTER); s.start(t, R()); s.stop(t + d + 0.02);
+}
+const NT = n => 440 * Math.pow(2, (n - 69) / 12);
+function snd(kind) {
+  if (!AC || !ensureAC()) return; const t = AC.currentTime;
+  if (kind === 'splash') { burst(t, 0.35, 0.6, 1800); osc(900, t, 0.15, 0.08, 'sine', 300); }
+  if (kind === 'soaked') [67, 64, 60, 55].forEach((m, i) => osc(NT(m), t + i * 0.18, 0.4, 0.09, 'triangle'));
+  if (kind === 'crash') { burst(t, 0.6, 0.9, 900); osc(160, t, 0.5, 0.2, 'sawtooth', 40); }
+  if (kind === 'goal') [[72, 0], [76, 0.12], [79, 0.24], [84, 0.4]].forEach(([m, d]) => { osc(NT(m), t + d, 0.4, 0.1, 'square'); osc(NT(m - 12), t + d, 0.4, 0.07); });
+  if (kind === 'bell') for (const d of [0, 0.14]) { osc(2093, t + d, 0.5, 0.12, 'sine'); osc(2637, t + d, 0.35, 0.05, 'sine'); }
+  if (kind === 'badge') [784, 988, 1175, 1568].forEach((f, i) => osc(f, t + 0.5 + i * 0.08, 0.3, 0.06, 'square'));
+}
+// BGM：雨の日のゆるいローファイ（8小節ループ）。雨が強くなるほど少し速く
+const PROG = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [55, 59, 62, 65]];
+const MEL = [[72, , 69, , , 67, 69, , 72, , 74, , , , , ,], [71, , , 67, , 69, 71, , 74, , 72, , , , , ,], [69, , 72, , 74, , 72, 69, , , 67, , , , , ,], [71, , 74, , 77, , 76, , 74, , , , 71, , , ,],
+             [72, , 76, , , 74, 72, , 69, , 72, , , , , ,], [71, , , 74, , 72, 71, , 67, , , , , , , ,], [69, , 67, , 65, , 67, 69, , , 72, , , , , ,], [74, , , 72, , 71, , , 67, , , , , , , ,]];
+let bgmOn = false, bgmStep = 0, bgmNext = 0, bgmTimer = null;
+function bgmTick() {
+  if (!AC) return; const st = 60 / (84 + 16 * Math.min(1, ps / GOAL)) / 4;
+  while (bgmNext < AC.currentTime + 0.15) {
+    const t = bgmNext, i = bgmStep % 128, bar = Math.floor(i / 16), s = i % 16, ch = PROG[bar % 4];
+    if (s === 0) ch.forEach(n => osc(NT(n), t, st * 14, 0.025, 'sine', null, MUS));
+    if (s % 8 === 0) osc(NT(ch[0] - 24), t, st * 6, 0.14, 'triangle', null, MUS);
+    if (s % 2 === 0) osc(NT(ch[(s / 2) % 4] + 12), t, st * 1.5, 0.02, 'triangle', null, MUS);
+    const m = MEL[bar][s]; if (m) osc(NT(m), t, st * 3, 0.05, 'sine', null, MUS);
+    bgmStep++; bgmNext += st;
+  }
+}
+function bgmStart() { if (!AC || bgmOn) return; bgmOn = true; bgmStep = 0; bgmNext = AC.currentTime + 0.08; bgmTimer = setInterval(bgmTick, 40); bgmTick(); }
+function bgmStop() { if (!bgmOn) return; bgmOn = false; clearInterval(bgmTimer); if (RAIN) RAIN.gain.setTargetAtTime(0, AC.currentTime, 0.5); }
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'b' && state === 'play' && !e.repeat) ring(); });
+addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
+addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
+renderer.domElement.addEventListener('pointerdown', e => touch = e.clientX < innerWidth / 2 ? -1 : 1);
+renderer.domElement.addEventListener('pointermove', e => { if (touch) touch = e.clientX < innerWidth / 2 ? -1 : 1; });
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) renderer.domElement.addEventListener(ev, () => touch = 0);
+
+function spawnDrop() {
+  const d = drops.find(d => !d.on); if (!d) return;
+  const ahead = 15 + R() * 45;
+  d.s = ps + ahead;
+  d.x = R() < 0.2 ? px + (R() - 0.5) * 2.4 : (R() * 2 - 1) * ROAD; // 一部はプレイヤーの進路をねらう
+  d.vy = 8 + R() * 4;
+  d.y = d.y0 = Math.min(0.9 + d.vy * ahead / Math.max(v, 3), 70);  // 今の速さだと着く頃に落ちてくる
+  toWorld(d.s, d.x, d.y, d.m.position);
+  d.r.position.set(d.m.position.x, 0.04, d.m.position.z);
+  d.on = d.m.visible = d.r.visible = true;
+}
+
+function update(dt) {
+  const left = keys.arrowleft || keys.a || touch < 0, right = keys.arrowright || keys.d || touch > 0;
+  const input = (right ? 1 : 0) - (left ? 1 : 0);
+  steer += (input - steer) * Math.min(1, dt * 8);
+  const target = keys.arrowup || keys.w ? 13 : keys.arrowdown || keys.s ? 2.5 : 7.5;
+  v += (target - v) * Math.min(1, dt * 1.4);
+  ps += v * dt;
+  px = Math.max(-ROAD + 0.5, Math.min(ROAD - 0.5, px + steer * 4.5 * dt));
+  const prog = ps / GOAL;
+  time += dt;
+  if (RAIN) RAIN.gain.value = 0.04 + 0.22 * Math.min(1, prog);
+  for (spawnAcc += dt * (2 + 10 * prog); spawnAcc >= 1; spawnAcc--) spawnDrop();
+  for (const d of drops) {
+    if (!d.on) continue;
+    d.y -= d.vy * dt; d.m.position.y = d.y;
+    d.r.material.opacity = 0.15 + 0.7 * (1 - d.y / d.y0);
+    if (d.y < 1.8 && Math.abs(d.s - ps) < 0.4 && Math.abs(d.x - px) < 0.4) {
+      if (!hits) dryAt = Math.floor(ps);
+      hits++; snd('splash'); d.on = d.m.visible = d.r.visible = false;
+      $('flash').style.transition = 'none'; $('flash').style.opacity = 0.45;
+      requestAnimationFrame(() => { $('flash').style.transition = 'opacity .5s'; $('flash').style.opacity = 0; });
+      if (hits >= LIVES) return end('soaked', Math.floor(ps), LIVES);
+    } else if (d.y <= 0 || d.s < ps - 5) d.on = d.m.visible = d.r.visible = false;
+  }
+
+  for (const k of cars) {
+    k.s += k.v * dt;
+    if (k.v < 0 && k.s < ps - 20) k.s = ps + 160 + R() * 120;
+    toWorld(k.s, k.x, 0, k.m.position);
+    k.m.rotation.y = heading(k.s) + (k.v < 0 ? Math.PI : 0);
+    k.m.visible = k.s < L;
+    if (Math.abs(k.s - ps) < 2.3 && Math.abs(k.x - px) < 1.3) return end('crash', Math.floor(ps));
+  }
+
+  if (ps >= GOAL) {
+    const s = Math.round(time);
+    hits ? end('goal', s, hits) : end('perfect', s);
+  }
+}
+
+function render() {
+  toWorld(ps, px, 1.5, camera.position);
+  camera.lookAt(toWorld(ps + 6, px + steer * 0.8, 1.25, tmp));
+  camera.rotateZ(-steer * 0.08);
+  bars.rotation.y = -steer * 0.35;
+  bars.position.y = -0.4 + Math.sin(ps * 1.3) * 0.008;
+  $('dist').textContent = `${Math.floor(Math.min(ps, GOAL))}m / ${Math.floor(GOAL)}m`;
+  $('bar').firstChild.style.width = Math.min(100, ps / GOAL * 100) + '%';
+  $('spd').textContent = `${Math.round(v * 3.6)} km/h`;
+  $('wet').textContent = tr('wet')(hits, LIVES);
+  renderer.render(scene, camera);
+}
+
+function resize() { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize();
+reset(); drawCard(); showTitle();
+renderer.setAnimationLoop(t => {
+  const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
+  if (state === 'play') update(dt);
+  render();
+});
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script data-goatcounter="https://blue-earth-games.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
