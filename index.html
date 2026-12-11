@@ -36,6 +36,9 @@ canvas{display:block}
 #warn.on{opacity:1;animation:blink .4s steps(2) 4}
 @keyframes blink{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){#warn.on{animation:none}}
+#stick{position:fixed;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:2px solid #ffffff66;background:#0003;pointer-events:none}
+#stick[hidden]{display:none}
+#stick i{position:absolute;left:35px;top:35px;width:40px;height:40px;border-radius:50%;background:#ffffffaa}
 #ov{position:fixed;inset:0;display:grid;place-items:center;background:#0d1116bb;padding:16px}
 #ov[hidden]{display:none}
 .card{max-width:460px;background:#171d24;border:1px solid #ffffff1a;border-radius:12px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px #000a}
@@ -63,6 +66,7 @@ button.alt{background:#0000;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55;padd
 <body>
 <div id="hud"><span class="pill" id="dist">0m</span><div id="bar"><i></i></div><span class="pill" id="spd">0 km/h</span><span class="pill" id="wet"></span></div>
 <div id="warn"></div>
+<div id="stick" hidden><i></i></div>
 <div id="flash"></div>
 <button id="bell" type="button" aria-label="ベル" hidden>🔔</button>
 <div id="ov"><div class="card">
@@ -307,7 +311,7 @@ function dropAt(s, x) {
 // 状態
 const $ = id => document.getElementById(id);
 const keys = {};
-let state = 'title', ps, px, v, hits, total, steer, touch = 0, nextRow, gapI, inv, dryT, last = 0, shake = 0, bolt = 0, boost = 0, evT, ambT, time, dryAt;
+let state = 'title', ps, px, v, hits, total, steer, touch = null, nextRow, gapI, inv, dryT, last = 0, shake = 0, bolt = 0, boost = 0, evT, ambT, time, dryAt;
 let haz = [], temps = [];
 const add = o => { scene.add(o); temps.push(o); return o; };
 function flash(color, a) { $('flash').style.background = color; $('flash').style.opacity = a; }
@@ -318,7 +322,7 @@ let lang = 'ja'; try { lang = localStorage.getItem('beg-lang') || (/^ja/i.test(n
 const URL_GAME = 'https://blue-earth-games.github.io/amayoke/';
 const TX = {
   ja: { title: '雨よけ自転車', intro: '夕暮れの土砂降りの街を、雨に打たれずに走りきれ。青い輪の所は雨が降り続ける。輪の列のすき間をハンドルで抜けろ。この街では、ときどきとんでもないことが起きる。',
-    k1: '← → / A D：ハンドル　↑ W：加速　↓ S：ブレーキ　B：ベル<br>スマホ：画面の左/右をタッチで曲がる',
+    k1: '← → / A D：ハンドル　↑ W：加速　↓ S：ブレーキ　B：ベル<br>スマホ：押した所から指を左右にずらすと曲がる、上で加速・下でブレーキ',
     k2: '雨は2回でアウト（8秒当たらなければ乾いて0に戻る）。狙撃・隕石・落雷・車は1回でアウト。<br>赤い線や赤い円は「そこに来る」という合図。速さを変えても逃げられない。',
     start: 'スタート', again: 'もう一回', sOn: '音：ON', sOff: '音：OFF', langBtn: 'EN', kofi: '☕ 開発者を応援する（$1〜）', bell: 'ベル',
     wet: (h, n, s) => h ? `濡れ ${h}/${n}・あと${s}秒で乾く` : `濡れ 0/${n}`,
@@ -336,7 +340,7 @@ const TX = {
     shFail: m => `雨よけ自転車、${m}m地点でリタイア…`, shTail: '\n雨も狙撃も隕石もよけて自転車で帰るゲーム。あなたは濡れずに帰れる？\n#雨よけ自転車',
     badges: ['初ゴール', 'パーフェクト', '濡れずに500m', '濡れずに1000m', '2分30秒以内にゴール', 'ベルを10回', '車にぶつかる', '10回走る'] },
   en: { title: 'Rain Dodge Bike', intro: 'Ride through the stormy city at dusk without getting hit by the rain. Where a blue ring appears, rain keeps pouring. Steer through the gaps in each row. And in this city, crazy things happen now and then.',
-    k1: '← → / A D: steer　↑ W: speed up　↓ S: brake　B: bell<br>Phone: touch the left/right half of the screen',
+    k1: '← → / A D: steer　↑ W: speed up　↓ S: brake　B: bell<br>Phone: press anywhere, then slide left/right to steer, up to speed up, down to brake',
     k2: 'Get hit by rain twice and you are out (stay dry for 8s and it resets to 0). Snipers, meteors, lightning and cars take you out in one hit.<br>A red line or red circle means something is coming there. Changing speed will not save you.',
     start: 'Start', again: 'Ride again', sOn: 'Sound: ON', sOff: 'Sound: OFF', langBtn: '日本語', kofi: '☕ Support the developer ($1+)', bell: 'Bell',
     wet: (h, n, s) => h ? `Wet ${h}/${n} · dry in ${s}s` : `Wet 0/${n}`,
@@ -462,9 +466,21 @@ function bgmStop() { if (!bgmOn) return; bgmOn = false; clearInterval(bgmTimer);
 addEventListener('keydown', e => { if (e.key.toLowerCase() === 'b' && state === 'play' && !e.repeat) ring(); });
 addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; if (e.key.startsWith('Arrow')) e.preventDefault(); });
 addEventListener('keyup', e => keys[e.key.toLowerCase()] = false);
-renderer.domElement.addEventListener('pointerdown', e => touch = e.clientX < innerWidth / 2 ? -1 : 1);
-renderer.domElement.addEventListener('pointermove', e => { if (touch) touch = e.clientX < innerWidth / 2 ? -1 : 1; });
-for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) renderer.domElement.addEventListener(ev, () => touch = 0);
+// タッチ：押した所が中心のスティック。そこから右へずらせば右、上（前）へずらせば加速、下で減速
+const STICK = 55, cv = renderer.domElement, stick = $('stick'), knob = stick.firstElementChild;
+cv.addEventListener('pointerdown', e => {
+  if (touch) return;
+  touch = {id:e.pointerId, x0:e.clientX, y0:e.clientY, dx:0, dy:0};
+  try { cv.setPointerCapture(e.pointerId); } catch (err) {}
+  stick.style.left = e.clientX + 'px'; stick.style.top = e.clientY + 'px'; knob.style.transform = ''; stick.hidden = false;
+});
+cv.addEventListener('pointermove', e => {
+  if (!touch || e.pointerId !== touch.id) return;
+  let x = e.clientX - touch.x0, y = e.clientY - touch.y0; const d = Math.hypot(x, y);
+  if (d > STICK) { x *= STICK / d; y *= STICK / d; }
+  touch.dx = x / STICK; touch.dy = y / STICK; knob.style.transform = `translate(${x}px,${y}px)`;
+});
+for (const ev of ['pointerup', 'pointercancel']) cv.addEventListener(ev, e => { if (touch && e.pointerId === touch.id) { touch = null; stick.hidden = true; } });
 
 // 道を横切る雨の列。すき間（gap）は前の列から動くので、左右に振られる
 function spawnRow(s, prog) {
@@ -568,10 +584,11 @@ function downpour() { banner(tr('bRain')); boost = 7; }
 const EVENTS = [gunfire, () => strike('meteor'), () => strike('bolt'), truck, downpour, gunfire];
 
 function update(dt) {
-  const left = keys.arrowleft || keys.a || touch < 0, right = keys.arrowright || keys.d || touch > 0;
-  const input = (right ? 1 : 0) - (left ? 1 : 0);
+  const left = keys.arrowleft || keys.a, right = keys.arrowright || keys.d;
+  const tx = touch && Math.abs(touch.dx) > 0.12 ? touch.dx : 0, ty = touch && Math.abs(touch.dy) > 0.2 ? touch.dy : 0; // 少しのぶれは無視
+  const input = Math.max(-1, Math.min(1, (right ? 1 : 0) - (left ? 1 : 0) + tx));
   steer += (input - steer) * Math.min(1, dt * 8);
-  const target = keys.arrowup || keys.w ? 13 : keys.arrowdown || keys.s ? 6 : 9;
+  const target = keys.arrowup || keys.w ? 13 : keys.arrowdown || keys.s ? 6 : ty < 0 ? 9 - 4 * ty : 9 - 3 * ty;
   v += (target - v) * Math.min(1, dt * 1.6);
   ps += v * dt;
   px = Math.max(-ROAD + 0.5, Math.min(ROAD - 0.5, px + steer * 4.8 * dt));
