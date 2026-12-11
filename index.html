@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>雨よけ自転車</title>
-<meta name="claude:search" content="一人称視点で自転車に乗り、雨の街のコースを走りながら落ちてくる雨粒を全部よけるブラウザゲーム。地面の影の輪で落下地点が分かり、速さとハンドルで避ける。対向車や路上駐車の車にもぶつからないようにゴールを目指す。3Dのランナー・よけゲー。">
-<meta name="description" content="雨粒を全部よけて自転車で帰る一人称3Dゲーム。 / Dodge every raindrop on your bike ride home.">
-<meta name="theme-color" content="#24313f">
+<meta name="claude:search" content="一人称視点で自転車に乗り、夕暮れの雨の街を走りながら落ちてくる大粒の雨を全部よけるブラウザゲーム。濡れた路面、街灯、窓明かり、雷の中、対向車や逆走トラック、銃撃、隕石、落雷、ゲリラ豪雨などの突発イベントをかわしてゴールを目指す。3Dのよけゲー・サバイバルランナー。">
+<meta name="description" content="雨の夕暮れの街を、雨と狙撃と隕石をよけて自転車で帰る一人称3Dゲーム。 / Ride home through a stormy city dodging rain, snipers and meteors.">
+<meta name="theme-color" content="#171d24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -17,37 +17,41 @@
 <meta property="og:image" content="https://blue-earth-games.github.io/amayoke/icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: 雨の日の帰り道、ちょっとスリル
+/* VOICE: 雨の夕暮れ、だんだん非常事態になる帰り道
    IDEA: 濡れた街を自転車で走る一人称の画面そのもの
-   PICTURE: 全画面の3D、手前にハンドル
-   COLOUR and TYPE: 灰青の雨空、黄色い傘色のアクセント、M PLUS Rounded
-   LAYOUT: 全画面ゲーム、上にHUD、中央にカード */
+   PICTURE: 全画面の3D、濡れた路面に映る街灯、手前にハンドル
+   COLOUR and TYPE: 鉛色の雨雲、ナトリウム灯の橙、警告の赤、Noto Sans JP
+   LAYOUT: 全画面ゲーム、上にHUD、上中央に警告、中央にカード */
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;overflow:hidden;background:#8f99a3;font-family:"M PLUS Rounded 1c",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none}
+html,body{margin:0;height:100%;overflow:hidden;background:#3e454d;font-family:"Noto Sans JP",system-ui,sans-serif;color:#fff;touch-action:none;user-select:none}
 canvas{display:block}
-#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;padding:12px 16px;pointer-events:none;text-shadow:0 1px 3px #0008}
-#bar{flex:1 1 160px;height:10px;background:#0004;border-radius:6px;overflow:hidden}
-#bar i{display:block;height:100%;width:0;background:#ffd23f}
-.pill{background:#0005;border-radius:20px;padding:4px 12px;font-size:15px;white-space:nowrap}
-#flash{position:fixed;inset:0;background:#4aa3ff;opacity:0;pointer-events:none;transition:opacity .4s}
-#ov{position:fixed;inset:0;display:grid;place-items:center;background:#1c2530aa;padding:16px}
+#hud{position:fixed;top:0;left:0;right:0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;pointer-events:none;text-shadow:0 1px 3px #000a}
+#bar{flex:1 1 160px;height:6px;background:#0006;border-radius:3px;overflow:hidden}
+#bar i{display:block;height:100%;width:0;background:#ffb347}
+.pill{background:#000a;border-radius:6px;padding:4px 10px;font-size:15px;white-space:nowrap}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
+#warn{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#c8102e;padding:8px 22px;border-radius:6px;font-weight:900;font-size:clamp(18px,4vw,28px);white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 4px 20px #c8102e88}
+#warn.on{opacity:1;animation:blink .4s steps(2) 4}
+@keyframes blink{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){#warn.on{animation:none}}
+#ov{position:fixed;inset:0;display:grid;place-items:center;background:#0d1116bb;padding:16px}
 #ov[hidden]{display:none}
-.card{max-width:440px;background:#24313f;border-radius:18px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px #0007}
-h1{margin:0 0 8px;font-size:clamp(32px,7vw,46px);line-height:1.05;color:#ffd23f}
+.card{max-width:460px;background:#171d24;border:1px solid #ffffff1a;border-radius:12px;padding:28px 24px;text-align:center;box-shadow:0 10px 40px #000a}
+h1{margin:0 0 8px;font-size:clamp(32px,7vw,46px);line-height:1.05;font-weight:900;color:#ffb347}
 .card p{margin:8px 0;font-size:16px;line-height:1.6}
-.keys{font-size:14px;opacity:.85}
-button{margin-top:14px;font:800 18px "M PLUS Rounded 1c",sans-serif;min-height:48px;padding:0 32px;border:0;border-radius:24px;background:#ffd23f;color:#24313f;cursor:pointer}
+.keys{font-size:14px;opacity:.8}
+button{margin-top:14px;font:900 18px "Noto Sans JP",sans-serif;min-height:48px;padding:0 32px;border:0;border-radius:8px;background:#ffb347;color:#171d24;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid #fff;outline-offset:3px}
 #ov{overflow-y:auto}
 .card{max-height:calc(100vh - 32px);overflow-y:auto}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 button.alt{background:#0000;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55;padding:0 18px;font-size:15px}
-#best{font-size:14px;color:#ffd23f}
+#best{font-size:14px;color:#ffb347}
 .badges{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
 .badges span{font-size:12px;line-height:1.3;padding:6px 2px;border-radius:8px;background:#0003;opacity:.4}
-.badges span.on{opacity:1;background:#ffd23f22;box-shadow:inset 0 0 0 1px #ffd23f}
+.badges span.on{opacity:1;background:#ffb34722;box-shadow:inset 0 0 0 1px #ffb347}
 .share{margin-top:12px}
 .share[hidden]{display:none}
 .share a,.kofi{display:inline-block;margin:4px;padding:10px 16px;border-radius:10px;color:#fff;text-decoration:none;font-weight:800;box-shadow:inset 0 0 0 2px #ffffff55}
@@ -58,6 +62,7 @@ button.alt{background:#0000;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55;padd
 </head>
 <body>
 <div id="hud"><span class="pill" id="dist">0m</span><div id="bar"><i></i></div><span class="pill" id="spd">0 km/h</span><span class="pill" id="wet"></span></div>
+<div id="warn"></div>
 <div id="flash"></div>
 <button id="bell" type="button" aria-label="ベル" hidden>🔔</button>
 <div id="ov"><div class="card">
@@ -75,146 +80,278 @@ button.alt{background:#0000;color:#fff;box-shadow:inset 0 0 0 2px #ffffff55;padd
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 {
-const V3 = THREE.Vector3, R = Math.random;
-const ROAD = 6, LIVES = 3;
+const V3 = THREE.Vector3, R = Math.random, PI = Math.PI;
+const ROAD = 6, LIVES = 2, DRY = 8;
 const renderer = new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.8;
 document.body.prepend(renderer.domElement);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x8f99a3);
-scene.fog = new THREE.Fog(0x8f99a3, 25, 160);
-const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 400);
+const FOG = 0x3a4149;
+scene.background = new THREE.Color(FOG);
+scene.fog = new THREE.Fog(FOG, 8, 125);
+const camera = new THREE.PerspectiveCamera(70, 1, 0.05, 400);
 scene.add(camera);
-scene.add(new THREE.HemisphereLight(0xdfe8f0, 0x3a4048, 0.9));
-const sun = new THREE.DirectionalLight(0xffffff, 0.5); sun.position.set(30, 60, 20); scene.add(sun);
-const mat = c => new THREE.MeshLambertMaterial({color:c});
+const hemi = new THREE.HemisphereLight(0xb8c4d0, 0x1c2024, 0.35); scene.add(hemi);
+const moon = new THREE.DirectionalLight(0xc9d6e6, 0.35); moon.position.set(-30, 60, 20); scene.add(moon);
+const std = (c, rough = 0.8, metal = 0, extra = {}) => new THREE.MeshStandardMaterial({color:c, roughness:rough, metalness:metal, ...extra});
 
-// コース：曲がりくねった約1500mの道
+// 濡れた路面が空と街灯を映すための環境マップ
+{
+  const es = new THREE.Scene(), g = new THREE.SphereGeometry(50, 32, 16), col = [], p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 50, c = new THREE.Color(y > 0 ? 0x7c868f : 0x15181b).lerp(new THREE.Color(0x9aa3ab), 1 - Math.abs(y) ** 0.5); col.push(c.r, c.g, c.b); }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({vertexColors:true, side:THREE.BackSide})));
+  for (let i = 0; i < 10; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2, 1, 2), new THREE.MeshBasicMaterial({color:0xffb060})); b.position.set(Math.cos(i) * 40, 6, Math.sin(i) * 40); es.add(b); }
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(es, 0.03).texture;
+}
+
+// 手描きのテクスチャ
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding;
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t;
+}
+const speckle = (g, w, h, base, n) => { for (let i = 0; i < n; i++) { const l = base + (R() - 0.5) * 30 | 0; g.fillStyle = `rgb(${l},${l},${l + 2})`; g.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R() * 2); } };
+const asphalt = canvasTex(256, 256, (g, w, h) => {
+  g.fillStyle = '#2b2d30'; g.fillRect(0, 0, w, h); speckle(g, w, h, 46, 9000);
+  g.strokeStyle = '#18191b'; g.lineWidth = 1.5;
+  for (let i = 0; i < 4; i++) { g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y); for (let k = 0; k < 7; k++) g.lineTo(x += (R() - .5) * 40, y += (R() - .5) * 40); g.stroke(); }
+});
+const concrete = canvasTex(128, 128, (g, w, h) => {
+  g.fillStyle = '#6f7378'; g.fillRect(0, 0, w, h); speckle(g, w, h, 112, 3000);
+  g.strokeStyle = '#4a4d51'; g.lineWidth = 2; g.strokeRect(0, 0, 64, 64); g.strokeRect(64, 64, 64, 64);
+});
+const glowTex = canvasTex(64, 64, (g) => {
+  const r = g.createRadialGradient(32, 32, 0, 32, 32, 32); r.addColorStop(0, '#fff'); r.addColorStop(0.3, '#ffffff88'); r.addColorStop(1, '#fff0');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+});
+let winMap, winGlow;
+{ // 窓：同じ乱数で「昼の色」と「光る窓」を描く
+  const cols = 4, rows = 12, lit = [...Array(cols * rows)].map(() => R() < 0.35);
+  const draw = glow => (g, w, h) => {
+    g.fillStyle = glow ? '#000' : '#fff'; g.fillRect(0, 0, w, h);
+    lit.forEach((on, i) => { const cx = i % cols, cy = i / cols | 0; g.fillStyle = on ? (glow ? '#fff' : '#ffe2a8') : (glow ? '#000' : '#2c333a'); g.fillRect(cx * 32 + 7, cy * 21 + 5, 18, 12); });
+  };
+  winMap = canvasTex(128, 256, draw(false)); winGlow = canvasTex(128, 256, draw(true));
+}
+const glow = (color, size, opacity = 1) => { const s = new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex, color, blending:THREE.AdditiveBlending, depthWrite:false, transparent:true, opacity})); s.scale.setScalar(size); return s; };
+
+// コース：曲がりくねった約1550mの道
 const curve = new THREE.CatmullRomCurve3([[0,0],[0,-200],[80,-380],[60,-560],[-60,-720],[-80,-900],[20,-1060],[0,-1250],[0,-1480]].map(([x,z]) => new V3(x,0,z)));
 curve.arcLengthDivisions = 3000;
 const L = curve.getLength(), GOAL = L - 25;
 const P = new V3(), T = new V3();
+const clampU = s => Math.min(Math.max(s / L, 0), 1);
 function toWorld(s, x, y, out) {
-  const u = Math.min(Math.max(s / L, 0), 1);
-  curve.getPointAt(u, P); curve.getTangentAt(u, T);
+  curve.getPointAt(clampU(s), P); curve.getTangentAt(clampU(s), T);
   return out.set(P.x - T.z * x, y, P.z + T.x * x); // 右方向 = (-t.z, 0, t.x)
 }
-function heading(s) { curve.getTangentAt(Math.min(Math.max(s / L, 0), 1), T); return Math.atan2(-T.x, -T.z); }
+function heading(s) { curve.getTangentAt(clampU(s), T); return Math.atan2(-T.x, -T.z); }
 { // 座標変換の自己チェック：右方向が進行方向と直交し、長さ1
   const a = toWorld(500, 0, 0, new V3()), b = toWorld(500, 1, 0, new V3());
   console.assert(Math.abs(a.distanceTo(b) - 1) < 1e-3 && Math.abs(b.sub(a).dot(T)) < 1e-6, 'toWorld right vector broken');
 }
+function place(o, s, x, y) { toWorld(s, x, y, o.position); o.rotation.set(0, heading(s), 0); return o; }
 
-// 道に沿った帯（道路・歩道）
-function ribbon(a, b, y, color) {
-  const N = 800, pos = [], idx = [], A = new V3(), B = new V3();
+// 道に沿った帯（道路・歩道・白線）
+function ribbon(a, b, y, material, tile = 4) {
+  const N = 900, pos = [], uv = [], idx = [], A = new V3(), B = new V3();
   for (let i = 0; i <= N; i++) {
     const s = i / N * L;
     toWorld(s, a, y, A); toWorld(s, b, y, B);
-    pos.push(A.x, A.y, A.z, B.x, B.y, B.z);
+    pos.push(A.x, A.y, A.z, B.x, B.y, B.z); uv.push(a / tile, s / tile, b / tile, s / tile);
     if (i < N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
-  const m = new THREE.Mesh(g, mat(color)); m.material.side = THREE.DoubleSide; scene.add(m);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx); g.computeVertexNormals();
+  material.side = THREE.DoubleSide; scene.add(new THREE.Mesh(g, material));
 }
-const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 2000), mat(0x56604f));
-ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.05, -740); scene.add(ground);
-ribbon(-ROAD, ROAD, 0.01, 0x3b4046);
-ribbon(-ROAD - 3, -ROAD, 0.12, 0x8a8f96); ribbon(ROAD, ROAD + 3, 0.12, 0x8a8f96);
-ribbon(-ROAD + 0.2, -ROAD + 0.35, 0.02, 0xeeeeee); ribbon(ROAD - 0.35, ROAD - 0.2, 0.02, 0xeeeeee);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(1200, 2000), std(0x23272a));
+ground.rotation.x = -PI / 2; ground.position.set(0, -0.05, -740); scene.add(ground);
+ribbon(-ROAD, ROAD, 0.01, std(0xffffff, 0.28, 0.05, {map:asphalt}), 6);
+ribbon(-ROAD - 3.5, -ROAD, 0.15, std(0xffffff, 0.5, 0, {map:concrete}), 2.5);
+ribbon(ROAD, ROAD + 3.5, 0.15, std(0xffffff, 0.5, 0, {map:concrete}), 2.5);
+const lineMat = std(0xdddddd, 0.4);
+ribbon(-ROAD + 0.25, -ROAD + 0.4, 0.02, lineMat); ribbon(ROAD - 0.4, ROAD - 0.25, 0.02, lineMat);
 
 const tmp = new V3(), dummy = new THREE.Object3D();
-// 中央の破線
-const dashN = Math.floor(L / 8), dash = new THREE.InstancedMesh(new THREE.BoxGeometry(0.18, 0.02, 3), mat(0xffd23f), dashN);
-for (let i = 0; i < dashN; i++) { toWorld(i * 8, 0, 0.02, dummy.position); dummy.rotation.set(0, heading(i * 8), 0); dummy.updateMatrix(); dash.setMatrixAt(i, dummy.matrix); }
-scene.add(dash);
-// 両側の建物
-const bN = Math.floor(L / 14) * 2, bld = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), mat(0xffffff), bN);
-const bCol = [0xb8b2a7, 0x9aa5ad, 0xc9b79c, 0x7f8a93, 0xa89c94, 0xd0cbc2], c = new THREE.Color();
-for (let i = 0; i < bN; i++) {
-  const s = (i >> 1) * 14 + R() * 4, side = i & 1 ? 1 : -1, w = 8 + R() * 5, h = 6 + R() * 22;
-  toWorld(s, side * (ROAD + 6 + w / 2), h / 2, dummy.position);
-  dummy.rotation.set(0, heading(s), 0); dummy.scale.set(w, h, 10); dummy.updateMatrix();
-  bld.setMatrixAt(i, dummy.matrix); bld.setColorAt(i, c.setHex(bCol[i % bCol.length]));
+function instanced(geo, material, n, each) {
+  const m = new THREE.InstancedMesh(geo, material, n);
+  for (let i = 0; i < n; i++) { dummy.scale.set(1, 1, 1); each(i, dummy); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); }
+  scene.add(m); return m;
 }
-scene.add(bld);
+// 中央の破線
+instanced(new THREE.BoxGeometry(0.15, 0.02, 5), lineMat, Math.floor(L / 10), (i, d) => place(d, i * 10, 0, 0.02));
+// 水たまり（鏡のように空を映す）
+instanced(new THREE.CircleGeometry(1, 24), std(0x0b0d10, 0.03, 0.9), 70, (i, d) => {
+  toWorld(30 + R() * (L - 60), (R() * 2 - 1) * (ROAD - 1), 0.025, d.position); d.rotation.set(-PI / 2, 0, R() * PI); d.scale.set(1 + R() * 2, 0.6 + R(), 1);
+});
+// 両側の建物（窓明かり付き）
+{
+  const bN = Math.floor(L / 13) * 2, c = new THREE.Color();
+  const bCol = [0x5e5a54, 0x4a5258, 0x6a5f50, 0x3f464c, 0x57504a, 0x6e6a64, 0x383b3e];
+  const bld = instanced(new THREE.BoxGeometry(1, 1, 1), std(0xffffff, 0.75, 0.05, {envMapIntensity:0.4, map:winMap, emissiveMap:winGlow, emissive:0xffc27a, emissiveIntensity:1.1}), bN, (i, d) => {
+    const s = (i >> 1) * 13 + R() * 3, side = i & 1 ? 1 : -1, w = 8 + R() * 5, h = 10 + R() * 28;
+    place(d, s, side * (ROAD + 6.5 + w / 2), h / 2); d.scale.set(w, h, 10);
+  });
+  for (let i = 0; i < bN; i++) bld.setColorAt(i, c.setHex(bCol[(i * 7 + (R() * 3 | 0)) % bCol.length]));
+}
+// 街灯（両側）：柱、腕、灯り、路面の光だまり
+{
+  const n = Math.floor(L / 32) * 2, sideOf = i => i & 1 ? 1 : -1, sOf = i => (i >> 1) * 32 + (i & 1) * 16;
+  const metal = std(0x3a3f44, 0.5, 0.6);
+  instanced(new THREE.CylinderGeometry(0.08, 0.12, 7), metal, n, (i, d) => place(d, sOf(i), sideOf(i) * (ROAD + 1), 3.5));
+  instanced(new THREE.BoxGeometry(1.8, 0.08, 0.08), metal, n, (i, d) => place(d, sOf(i), sideOf(i) * (ROAD + 0.1), 7));
+  instanced(new THREE.BoxGeometry(0.6, 0.12, 0.3), new THREE.MeshBasicMaterial({color:0xffd9a0}), n, (i, d) => place(d, sOf(i), sideOf(i) * (ROAD - 0.7), 6.92));
+  instanced(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({map:glowTex, color:0xff9a3c, transparent:true, opacity:0.32, blending:THREE.AdditiveBlending, depthWrite:false}), n, (i, d) => {
+    toWorld(sOf(i), sideOf(i) * (ROAD - 1.8), 0.04, d.position); d.rotation.set(-PI / 2, 0, 0); d.scale.set(9, 9, 1);
+  });
+  for (let i = 0; i < n; i++) scene.add(place(glow(0xffb060, 2.6), sOf(i), sideOf(i) * (ROAD - 0.7), 6.85));
+}
+// 電柱と電線（左側）
+{
+  const n = Math.floor(L / 30), wood = std(0x5a5550, 0.9), x = -(ROAD + 2.6), tops = [];
+  instanced(new THREE.CylinderGeometry(0.13, 0.17, 10), wood, n, (i, d) => place(d, i * 30 + 8, x, 5));
+  instanced(new THREE.BoxGeometry(1.6, 0.1, 0.1), wood, n, (i, d) => place(d, i * 30 + 8, x, 9.2));
+  const pts = [], a = new V3(), b = new V3();
+  for (let i = 0; i < n - 1; i++) for (const dx of [-0.7, 0, 0.7]) {
+    toWorld(i * 30 + 8, x + dx, 9.25, a); toWorld(i * 30 + 38, x + dx, 9.25, b);
+    for (let k = 0; k < 6; k++) { // たるんだ電線
+      const t0 = k / 6, t1 = (k + 1) / 6, sag = t => -Math.sin(t * PI) * 0.6;
+      pts.push(a.x + (b.x - a.x) * t0, 9.25 + sag(t0), a.z + (b.z - a.z) * t0, a.x + (b.x - a.x) * t1, 9.25 + sag(t1), a.z + (b.z - a.z) * t1);
+    }
+  }
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:0x15171a})));
+}
 // ゴールのアーチ
 {
-  const g = new THREE.Group(), red = mat(0xe8483b);
+  const g = new THREE.Group(), red = std(0xb3262e, 0.5, 0.3);
   for (const x of [-ROAD - 1, ROAD + 1]) { const p = new THREE.Mesh(new THREE.BoxGeometry(0.6, 6, 0.6), red); p.position.set(x, 3, 0); g.add(p); }
-  const top = new THREE.Mesh(new THREE.BoxGeometry(2 * ROAD + 3, 1.4, 0.6), mat(0xffd23f)); top.position.y = 6.3; g.add(top);
-  toWorld(GOAL, 0, 0, g.position); g.rotation.y = heading(GOAL); scene.add(g);
+  const top = new THREE.Mesh(new THREE.BoxGeometry(2 * ROAD + 3, 1.4, 0.6), new THREE.MeshBasicMaterial({color:0xffb347})); top.position.y = 6.3; g.add(top);
+  scene.add(place(g, GOAL, 0, 0));
 }
+
+// 背景の雨（当たり判定なし）
+const RN = 3500, rp = new Float32Array(RN * 6);
+for (let i = 0; i < RN; i++) { const x = (R() - .5) * 50, y = R() * 24 - 2, z = (R() - .5) * 50; rp.set([x, y, z, x + 0.06, y + 0.75, z], i * 6); }
+const rainG = new THREE.BufferGeometry(); rainG.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+const rainL = new THREE.LineSegments(rainG, new THREE.LineBasicMaterial({color:0xaab6c2, transparent:true, opacity:0.3}));
+rainL.frustumCulled = false; scene.add(rainL);
 
 // ハンドル（カメラに付ける）
 const bars = new THREE.Group();
 {
-  const metal = mat(0x2b2f36), grip = mat(0x111111);
-  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.62), metal); bar.rotation.z = Math.PI / 2; bars.add(bar);
-  for (const x of [-0.33, 0.33]) { const g = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.14), grip); g.rotation.z = Math.PI / 2; g.position.x = x; bars.add(g); }
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.4), metal); stem.position.set(0, -0.2, 0.05); bars.add(stem);
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.04), mat(0xffd23f)); bell.position.set(-0.2, 0.04, 0); bars.add(bell);
+  const metal = std(0x9aa0a6, 0.25, 0.9), grip = std(0x161616, 0.9);
+  const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.62), metal); bar.rotation.z = PI / 2; bars.add(bar);
+  for (const x of [-0.33, 0.33]) {
+    const g = new THREE.Mesh(new THREE.CylinderGeometry(0.034, 0.034, 0.14, 12), grip); g.rotation.z = PI / 2; g.position.x = x; bars.add(g);
+    const lever = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.012, 0.025), metal); lever.position.set(x * 0.92, -0.015, -0.07); bars.add(lever);
+  }
+  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.45), metal); stem.position.set(0, -0.22, 0.04); bars.add(stem);
+  const light = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.035, 0.09, 12), std(0x222222, 0.4, 0.5)); light.rotation.x = PI / 2; light.position.set(0.12, -0.05, -0.05); bars.add(light);
+  const lens = glow(0xfff2cc, 0.08); lens.position.set(0.12, -0.05, -0.1); bars.add(lens);
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.035, 12, 8), metal); bell.position.set(-0.2, 0.035, 0); bars.add(bell);
   bars.position.set(0, -0.4, -0.7); camera.add(bars);
 }
 
 // 車
-const carCols = [0xd9d9d9, 0x2f5fa8, 0xb83a32, 0x222222, 0xf2f2f2, 0x5c7d4e];
+const carCols = [0xd8d8d8, 0x1f3f6e, 0x8e1f1f, 0x18181a, 0xeeeeee, 0x4c5a48, 0x6e6e70];
+const wheelGeo = new THREE.CylinderGeometry(0.34, 0.34, 0.25, 16), tireMat = std(0x111111, 0.9), glassMat = std(0x0c1117, 0.08, 0.9);
 function makeCar(col) {
   const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.8, 4.2), mat(col)); body.position.y = 0.6; g.add(body);
-  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.6, 2.2), mat(0x33404d)); cab.position.set(0, 1.3, 0.2); g.add(cab);
-  const lamp = (z, hex) => { for (const x of [-0.6, 0.6]) { const l = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.15, 0.05), new THREE.MeshBasicMaterial({color:hex})); l.position.set(x, 0.7, z); g.add(l); } };
-  lamp(-2.11, 0xfff4c0); lamp(2.11, 0xff3030);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.7, 4.3), std(col, 0.3, 0.6)); body.position.y = 0.65; g.add(body);
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.55, 2.2), glassMat); cab.position.set(0, 1.27, 0.25); g.add(cab);
+  for (const [x, z] of [[-0.85, -1.35], [0.85, -1.35], [-0.85, 1.35], [0.85, 1.35]]) { const w = new THREE.Mesh(wheelGeo, tireMat); w.rotation.z = PI / 2; w.position.set(x, 0.34, z); g.add(w); }
+  for (const x of [-0.62, 0.62]) {
+    const h = glow(0xfff0c8, 1.6); h.position.set(x, 0.72, -2.25); g.add(h);
+    const t = glow(0xff2020, 0.9); t.position.set(x, 0.78, 2.2); g.add(t);
+  }
   scene.add(g); return g;
 }
 const cars = [];
 const addCar = (s, x, v) => cars.push({s, x, v, m: makeCar(carCols[cars.length % carCols.length])});
-for (let i = 0; i < 6; i++) addCar(0, 3, -14);           // 対向車（右車線）
-for (let s = 90; s < GOAL - 40; s += 70 + R() * 70) {     // 左側：路上駐車 or ゆっくり走る車
+for (let i = 0; i < 7; i++) addCar(0, 3, -15);           // 対向車（右車線）
+for (let s = 80; s < GOAL - 40; s += 55 + R() * 60) {     // 左側：路上駐車 or ゆっくり走る車
   if (R() < 0.7) addCar(s, -4, 0); else addCar(s, -3, 4);
 }
 const start0 = cars.map(k => k.s);
 
-// 雨粒と落下地点の影
-const dropGeo = new THREE.SphereGeometry(0.22, 10, 8), dropMat = new THREE.MeshLambertMaterial({color:0x9fd3ff, emissive:0x2a5c88});
-const ringGeo = new THREE.RingGeometry(0.25, 0.6, 24);
-const drops = [];
-for (let i = 0; i < 220; i++) {
-  const m = new THREE.Mesh(dropGeo, dropMat); m.scale.set(1, 2.6, 1);
-  const r = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:0x9fd3ff, transparent:true, depthWrite:false}));
-  r.rotation.x = -Math.PI / 2; m.visible = r.visible = false; scene.add(m, r);
-  drops.push({m, r, on:false, s:0, x:0, y:0, y0:1, vy:0});
+// 当たる雨粒と落下地点の輪
+const dropGeo = new THREE.SphereGeometry(0.2, 10, 8), dropMat = std(0xbfe6ff, 0.05, 0.2, {emissive:0x3a8fd8, emissiveIntensity:0.9, transparent:true, opacity:0.85});
+const ringGeo = new THREE.RingGeometry(0.28, 0.6, 24);
+// 雨は「柱」：輪が出て WARN 秒後から、プレイヤーが通り過ぎるまで降り続ける。速さを変えても逃げられず、すき間へハンドルで抜けるしかない
+const CELL = 1.1, NCELL = 10, WARN = 0.9, cols = [], drops = [];
+const dropIM = new THREE.InstancedMesh(dropGeo, dropMat, 500); dropIM.frustumCulled = false; scene.add(dropIM); // 雨粒はまとめて1回で描く
+const cellX = i => -ROAD + 0.5 + CELL * (i + 0.5);
+for (let i = 0; i < 160; i++) {
+  const r = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({color:0x2f8fff, transparent:true, depthWrite:false}));
+  r.rotation.x = -PI / 2; r.visible = false; scene.add(r);
+  cols.push({r, on:false, s:0, x:0, t:0, acc:0});
+}
+for (let i = 0; i < 500; i++) {
+  drops.push({on:false, p:new V3()});
+}
+function addCol(s, x) {
+  const c = cols.find(c => !c.on); if (!c) return;
+  Object.assign(c, {on:true, s, x, t:0, acc:R() * 0.14}); toWorld(s, x, 0.04, c.r.position); c.r.visible = true;
+}
+function dropAt(s, x) {
+  const d = drops.find(d => !d.on); if (!d) return;
+  d.on = true; toWorld(s, x + (R() - 0.5) * 0.3, 10 + R() * 4, d.p);
 }
 
 // 状態
 const $ = id => document.getElementById(id);
 const keys = {};
-let state = 'title', ps, px, v, hits, steer, touch = 0, spawnAcc, last = 0, time, dryAt;
+let state = 'title', ps, px, v, hits, total, steer, touch = 0, nextRow, gapI, inv, dryT, last = 0, shake = 0, bolt = 0, boost = 0, evT, ambT, time, dryAt;
+let haz = [], temps = [];
+const add = o => { scene.add(o); temps.push(o); return o; };
+function flash(color, a) { $('flash').style.background = color; $('flash').style.opacity = a; }
+function banner(text) { const w = $('warn'); w.textContent = text; w.classList.remove('on'); void w.offsetWidth; w.classList.add('on'); clearTimeout(banner.t); banner.t = setTimeout(() => w.classList.remove('on'), 2200); }
 // ===== 言語：サイトと共通の設定（beg-lang） =====
 const store = (k, val) => { try { if (val === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(val)); } catch (e) { return null; } };
 let lang = 'ja'; try { lang = localStorage.getItem('beg-lang') || (/^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en'); } catch (e) {}
 const URL_GAME = 'https://blue-earth-games.github.io/amayoke/';
 const TX = {
-  ja: { title: '雨よけ自転車', intro: '雨粒を1つもあたらずにゴールまで走りきろう。地面の影の輪がこい所に、もうすぐ雨粒が落ちてくる。対向車と止まっている車にも注意！',
-    k1: '← → / A D：ハンドル　↑ W：加速　↓ S：ブレーキ　B：ベル<br>スマホ：画面の左/右をタッチで曲がる', k2: '3回あたるとずぶ濡れでゲームオーバー',
+  ja: { title: '雨よけ自転車', intro: '夕暮れの土砂降りの街を、雨に打たれずに走りきれ。青い輪の所は雨が降り続ける。輪の列のすき間をハンドルで抜けろ。この街では、ときどきとんでもないことが起きる。',
+    k1: '← → / A D：ハンドル　↑ W：加速　↓ S：ブレーキ　B：ベル<br>スマホ：画面の左/右をタッチで曲がる',
+    k2: '雨は2回でアウト（8秒当たらなければ乾いて0に戻る）。狙撃・隕石・落雷・車は1回でアウト。<br>赤い線や赤い円は「そこに来る」という合図。速さを変えても逃げられない。',
     start: 'スタート', again: 'もう一回', sOn: '音：ON', sOff: '音：OFF', langBtn: 'EN', kofi: '☕ 開発者を応援する（$1〜）', bell: 'ベル',
-    wet: (h, n) => `濡れ ${h}/${n}`, soaked: 'ずぶ濡れ…', soakedM: (m, n) => `${m}m 地点で ${n} 回雨粒にあたってしまった。`,
-    crash: 'ガシャーン！', crashM: m => `${m}m 地点で車にぶつかってしまった。`, goal: 'ゴール！', perfect: 'パーフェクト！',
-    goalM: (s, h) => `${s}秒でゴール。雨粒にあたったのは ${h} 回。次は全部よけてみよう！`, perfectM: s => `${s}秒で、雨粒を1つもあたらずに走りきった！`,
+    wet: (h, n, s) => h ? `濡れ ${h}/${n}・あと${s}秒で乾く` : `濡れ 0/${n}`,
+    soaked: 'ずぶ濡れ…', soakedM: (m, n) => `${m}m 地点で ${n} 回雨に打たれてしまった。`,
+    crash: 'ガシャーン！', crashM: m => `${m}m 地点で車にぶつかってしまった。`,
+    shot: '撃たれた…', shotM: m => `${m}m 地点で狙撃されてしまった。`,
+    meteor: '隕石直撃', meteorM: m => `${m}m 地点で隕石の下敷きになってしまった。`,
+    bolt: '雷に打たれた', boltM: m => `${m}m 地点で雷の直撃を受けてしまった。`,
+    truck: 'はねられた…', truckM: m => `${m}m 地点で逆走トラックにはねられてしまった。`,
+    bGun: '狙撃！ 赤い線から外れろ', bMeteor: '隕石が落ちてくる！', bBolt: '落雷注意！', bTruck: '逆走トラック！', bRain: 'ゲリラ豪雨！',
+    goal: 'ゴール！', perfect: 'パーフェクト！',
+    goalM: (s, h) => `${s}秒でゴール。雨に打たれたのは ${h} 回。次は全部よけてみよう！`, perfectM: s => `${s}秒で、雨に1度も打たれずにこの地獄の街を走りきった！`,
     best: b => `ベスト：${b.dist}m` + (b.time ? `　最速ゴール：${b.time}秒` : '') + (b.perfect ? `　パーフェクト ${b.perfect}回` : ''),
-    shGoal: (s, h) => h ? `雨よけ自転車を${s}秒でゴール！（濡れ${h}回）` : `雨よけ自転車で雨粒を1つもあたらずに${s}秒でゴール！☔`,
-    shFail: m => `雨よけ自転車、${m}m地点でリタイア…`, shTail: '\n雨粒を全部よけて自転車で帰るゲーム。あなたは濡れずに帰れる？\n#雨よけ自転車',
+    shGoal: (s, h) => h ? `雨よけ自転車を${s}秒でゴール！（濡れ${h}回）` : `雨よけ自転車で雨に1度も打たれずに${s}秒でゴール！☔`,
+    shFail: m => `雨よけ自転車、${m}m地点でリタイア…`, shTail: '\n雨も狙撃も隕石もよけて自転車で帰るゲーム。あなたは濡れずに帰れる？\n#雨よけ自転車',
     badges: ['初ゴール', 'パーフェクト', '濡れずに500m', '濡れずに1000m', '2分30秒以内にゴール', 'ベルを10回', '車にぶつかる', '10回走る'] },
-  en: { title: 'Rain Dodge Bike', intro: 'Ride to the goal without getting hit by a single raindrop. Where a shadow ring darkens on the road, a drop is about to land. Watch out for oncoming and parked cars too!',
-    k1: '← → / A D: steer　↑ W: speed up　↓ S: brake　B: bell<br>Phone: touch the left/right half of the screen', k2: 'Get hit 3 times and you are soaked. Game over.',
+  en: { title: 'Rain Dodge Bike', intro: 'Ride through the stormy city at dusk without getting hit by the rain. Where a blue ring appears, rain keeps pouring. Steer through the gaps in each row. And in this city, crazy things happen now and then.',
+    k1: '← → / A D: steer　↑ W: speed up　↓ S: brake　B: bell<br>Phone: touch the left/right half of the screen',
+    k2: 'Get hit by rain twice and you are out (stay dry for 8s and it resets to 0). Snipers, meteors, lightning and cars take you out in one hit.<br>A red line or red circle means something is coming there. Changing speed will not save you.',
     start: 'Start', again: 'Ride again', sOn: 'Sound: ON', sOff: 'Sound: OFF', langBtn: '日本語', kofi: '☕ Support the developer ($1+)', bell: 'Bell',
-    wet: (h, n) => `Wet ${h}/${n}`, soaked: 'Soaked...', soakedM: (m, n) => `Hit by ${n} raindrops at ${m}m.`,
-    crash: 'Crash!', crashM: m => `You hit a car at ${m}m.`, goal: 'Goal!', perfect: 'Perfect!',
-    goalM: (s, h) => `Finished in ${s}s, hit by ${h} raindrop${h > 1 ? 's' : ''}. Try dodging them all next time!`, perfectM: s => `Finished in ${s}s without a single raindrop!`,
+    wet: (h, n, s) => h ? `Wet ${h}/${n} · dry in ${s}s` : `Wet 0/${n}`,
+    soaked: 'Soaked...', soakedM: (m, n) => `Hit by rain ${n} times at ${m}m.`,
+    crash: 'Crash!', crashM: m => `You hit a car at ${m}m.`,
+    shot: 'Shot...', shotM: m => `A sniper got you at ${m}m.`,
+    meteor: 'Meteor strike', meteorM: m => `Crushed by a meteor at ${m}m.`,
+    bolt: 'Struck by lightning', boltM: m => `Lightning hit you at ${m}m.`,
+    truck: 'Run over...', truckM: m => `A wrong-way truck hit you at ${m}m.`,
+    bGun: 'Sniper! Get off the red line', bMeteor: 'Meteor incoming!', bBolt: 'Lightning!', bTruck: 'Wrong-way truck!', bRain: 'Cloudburst!',
+    goal: 'Goal!', perfect: 'Perfect!',
+    goalM: (s, h) => `Finished in ${s}s, hit by rain ${h} time${h > 1 ? 's' : ''}. Try dodging it all next time!`, perfectM: s => `Finished in ${s}s without a single hit from the rain!`,
     best: b => `Best: ${b.dist}m` + (b.time ? `　Fastest goal: ${b.time}s` : '') + (b.perfect ? `　Perfects: ${b.perfect}` : ''),
-    shGoal: (s, h) => h ? `I finished Rain Dodge Bike in ${s}s (hit ${h} times)!` : `I dodged every raindrop in Rain Dodge Bike and finished in ${s}s! ☔`,
-    shFail: m => `I made it to ${m}m in Rain Dodge Bike...`, shTail: '\nRide home and dodge every raindrop. Can you stay dry?\n#RainDodgeBike',
+    shGoal: (s, h) => h ? `I finished Rain Dodge Bike in ${s}s (hit ${h} times)!` : `I dodged all the rain in Rain Dodge Bike and finished in ${s}s! ☔`,
+    shFail: m => `I made it to ${m}m in Rain Dodge Bike...`, shTail: '\nRide home dodging rain, snipers and meteors. Can you stay dry?\n#RainDodgeBike',
     badges: ['First goal', 'Perfect', 'Dry for 500m', 'Dry for 1000m', 'Goal in 2:30', 'Ring the bell 10x', 'Hit a car', 'Ride 10 times'] }
 };
 const tr = k => TX[lang][k];
@@ -224,7 +361,7 @@ const owned = new Set(store('amayoke-badges') || []);
 function earn(i) { if (owned.has(i)) return; owned.add(i); store('amayoke-badges', [...owned]); snd('badge'); }
 function drawCard() {
   document.documentElement.lang = lang; document.title = tr('title');
-  $('k1').innerHTML = tr('k1'); $('k2').textContent = tr('k2'); $('kofi').textContent = tr('kofi');
+  $('k1').innerHTML = tr('k1'); $('k2').innerHTML = tr('k2'); $('kofi').textContent = tr('kofi');
   $('snd').textContent = soundOn ? tr('sOn') : tr('sOff'); $('lang').textContent = tr('langBtn'); $('bell').setAttribute('aria-label', tr('bell'));
   $('best').textContent = best.runs ? tr('best')(best) : '';
   $('badges').innerHTML = tr('badges').map((b, i) => `<span class="${owned.has(i) ? 'on' : ''}">${b}</span>`).join('');
@@ -240,27 +377,32 @@ function showEnd() {
 }
 function showTitle() { $('t').textContent = tr('title'); $('m').textContent = tr('intro'); $('go').textContent = tr('start'); $('share').hidden = true; }
 function reset() {
-  ps = 0; px = -3; v = 7; hits = 0; steer = 0; spawnAcc = 0; time = 0; dryAt = 0;
-  for (const d of drops) d.on = d.m.visible = d.r.visible = false;
-  cars.forEach((k, i) => k.s = k.v < 0 ? 120 + i * 70 + R() * 40 : start0[i]);
+  ps = 0; px = -3; v = 9; hits = 0; total = 0; steer = 0; nextRow = 28; gapI = 2; inv = 0; dryT = 0; shake = 0; boost = 0; evT = 6 + R() * 3; ambT = 4; time = 0; dryAt = 0;
+  for (const d of drops) d.on = false;
+  for (const c of cols) c.on = c.r.visible = false;
+  cars.forEach((k, i) => k.s = k.v < 0 ? 100 + i * 55 + R() * 40 : start0[i]);
+  for (const o of temps) scene.remove(o);
+  haz = []; temps = []; $('warn').classList.remove('on');
 }
 function end(kind, a, b) {
+  if (state !== 'play') return;
   state = 'over'; bgmStop(); $('bell').hidden = true;
-  const m = Math.floor(Math.min(ps, GOAL)), dry = hits ? dryAt : m;
+  if (kind !== 'goal' && kind !== 'perfect') { flash('#c8102e', 0.4); shake = 1; }
+  const m = Math.floor(Math.min(ps, GOAL)), dry = total ? dryAt : m;
   best.runs++; best.dist = Math.max(best.dist, m);
   if (kind === 'goal' || kind === 'perfect') {
     best.time = best.time ? Math.min(best.time, a) : a; earn(0);
     if (kind === 'perfect') { best.perfect++; earn(1); }
     if (a <= 150) earn(4);
     snd('goal');
-  } else snd(kind);
-  if (dry >= 500) earn(2); if (dry >= 1000) earn(3); if (kind === 'crash') earn(6); if (best.runs >= 10) earn(7);
+  } else snd(kind === 'soaked' ? 'soaked' : 'crash');
+  if (dry >= 500) earn(2); if (dry >= 1000) earn(3); if (kind === 'crash' || kind === 'truck') earn(6); if (best.runs >= 10) earn(7);
   store('amayoke-best', best);
   endKey = [kind, a, b]; showEnd(); drawCard(); $('ov').hidden = false; $('go').focus();
 }
 $('go').onclick = () => { ensureAC(); bgmStart(); reset(); state = 'play'; $('ov').hidden = true; $('bell').hidden = false; };
 $('snd').onclick = () => { soundOn = !soundOn; store('amayoke-sound', soundOn); if (MASTER) MASTER.gain.value = soundOn ? 1 : 0; drawCard(); };
-$('lang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('beg-lang', lang); } catch (e) {} drawCard(); endKey ? showEnd() : showTitle(); $('wet').textContent = tr('wet')(hits || 0, LIVES); };
+$('lang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; try { localStorage.setItem('beg-lang', lang); } catch (e) {} drawCard(); endKey ? showEnd() : showTitle(); $('wet').textContent = tr('wet')(hits || 0, LIVES, 0); };
 function ring() { snd('bell'); best.bells++; store('amayoke-best', best); if (best.bells >= 10) earn(5); }
 $('bell').onclick = e => { e.currentTarget.blur(); ring(); };
 // ===== 音（効果音もBGMもその場で合成） =====
@@ -282,7 +424,7 @@ function osc(f, t, d, vol, type = 'triangle', f2, dest) {
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(dest || MASTER); o.start(t); o.stop(t + d + 0.03);
 }
 function burst(t, d, vol, freq, type = 'lowpass') {
-  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NOISE; f.type = type; f.frequency.value = freq;
+  const s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = NOISE; s.loop = true; f.type = type; f.frequency.value = freq;
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(f); f.connect(g); g.connect(MASTER); s.start(t, R()); s.stop(t + d + 0.02);
 }
 const NT = n => 440 * Math.pow(2, (n - 69) / 12);
@@ -293,6 +435,10 @@ function snd(kind) {
   if (kind === 'crash') { burst(t, 0.6, 0.9, 900); osc(160, t, 0.5, 0.2, 'sawtooth', 40); }
   if (kind === 'goal') [[72, 0], [76, 0.12], [79, 0.24], [84, 0.4]].forEach(([m, d]) => { osc(NT(m), t + d, 0.4, 0.1, 'square'); osc(NT(m - 12), t + d, 0.4, 0.07); });
   if (kind === 'bell') for (const d of [0, 0.14]) { osc(2093, t + d, 0.5, 0.12, 'sine'); osc(2637, t + d, 0.35, 0.05, 'sine'); }
+  if (kind === 'thunder') burst(t, 3, 1.1, 160);
+  if (kind === 'shot') burst(t, 0.2, 1.6, 1800, 'bandpass');
+  if (kind === 'boom') { burst(t, 2, 1.4, 260); osc(90, t, 1.2, 0.3, 'sine', 30); }
+  if (kind === 'horn') for (const f of [311, 392]) osc(f, t, 1.2, 0.05, 'square');
   if (kind === 'badge') [784, 988, 1175, 1568].forEach((f, i) => osc(f, t + 0.5 + i * 0.08, 0.3, 0.06, 'square'));
 }
 // BGM：雨の日のゆるいローファイ（8小節ループ）。雨が強くなるほど少し速く
@@ -320,60 +466,177 @@ renderer.domElement.addEventListener('pointerdown', e => touch = e.clientX < inn
 renderer.domElement.addEventListener('pointermove', e => { if (touch) touch = e.clientX < innerWidth / 2 ? -1 : 1; });
 for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) renderer.domElement.addEventListener(ev, () => touch = 0);
 
-function spawnDrop() {
-  const d = drops.find(d => !d.on); if (!d) return;
-  const ahead = 15 + R() * 45;
-  d.s = ps + ahead;
-  d.x = R() < 0.2 ? px + (R() - 0.5) * 2.4 : (R() * 2 - 1) * ROAD; // 一部はプレイヤーの進路をねらう
-  d.vy = 8 + R() * 4;
-  d.y = d.y0 = Math.min(0.9 + d.vy * ahead / Math.max(v, 3), 70);  // 今の速さだと着く頃に落ちてくる
-  toWorld(d.s, d.x, d.y, d.m.position);
-  d.r.position.set(d.m.position.x, 0.04, d.m.position.z);
-  d.on = d.m.visible = d.r.visible = true;
+// 道を横切る雨の列。すき間（gap）は前の列から動くので、左右に振られる
+function spawnRow(s, prog) {
+  const g = prog < 0.4 ? 3 : 2, dense = Math.min(1, 0.6 + 0.5 * prog + (boost ? 0.3 : 0));
+  const blocked = cars.some(k => k.v >= 0 && Math.abs(k.s - s) < 8); // 左車線の車の横はすき間にしない
+  const lo = blocked ? 4 : 0, shift = 2 + (prog * 2 | 0); // 1列で動くのは最大3マス：減速すれば間に合う幅
+  gapI = Math.max(lo, Math.min(NCELL - g, gapI + Math.round((R() * 2 - 1) * shift)));
+  for (let i = 0; i < NCELL; i++) if ((i < gapI || i >= gapI + g) && R() < dense) addCol(s, cellX(i));
 }
+
+// ---- とんでもないこと ----
+// 狙撃：前方の1点から、今いる位置めがけて赤いレーザー → 弾。線は空間に固定し、弾はその線の上をまっすぐ飛ぶ（線と弾がずれない）
+const laserGeo = new THREE.BoxGeometry(0.04, 0.04, 1), laserMat = new THREE.MeshBasicMaterial({color:0xff1a1a, transparent:true, opacity:0.9});
+const tracerGeo = new THREE.BoxGeometry(0.06, 0.06, 2.5), tracerMat = new THREE.MeshBasicMaterial({color:0xffe08a});
+const SHOT_Y = 1.25;
+function gunfire() {
+  banner(tr('bGun'));
+  const n = 3 + (R() * 3 | 0);
+  for (let k = 0; k < n; k++) {
+    let t = -k * 1.1, laser, tracer, d = 0, len;
+    const O = new V3(), dir = new V3(), me = new V3();
+    haz.push(dt => {
+      if ((t += dt) < 0) return true;
+      if (!laser) {
+        toWorld(ps + 70, px, SHOT_Y, O); const E = toWorld(ps - 6, px, SHOT_Y, new V3());
+        len = O.distanceTo(E); dir.subVectors(E, O).normalize();
+        laser = add(new THREE.Mesh(laserGeo, laserMat)); laser.scale.z = len;
+        laser.position.lerpVectors(O, E, 0.5); laser.lookAt(E);
+      }
+      laser.visible = t > 0.6 || (t * 12 | 0) % 2 === 0;
+      if (t >= 0.85 && !tracer) { tracer = add(new THREE.Mesh(tracerGeo, tracerMat)); tracer.add(glow(0xffc060, 1.4)); tracer.lookAt(dir); snd('shot'); shake = Math.max(shake, 0.25); }
+      if (tracer) {
+        const prev = d; d += 150 * dt;
+        tracer.position.copy(O).addScaledVector(dir, d); tracer.lookAt(tracer.position.clone().add(dir));
+        toWorld(ps, px, SHOT_Y, me); me.sub(O);
+        const along = me.dot(dir), off = me.addScaledVector(dir, -along).length(); // 線上の位置と、線からの距離
+        if (along > prev && along <= d && off < 0.5) end('shot', Math.floor(ps));
+        if (d > len) { scene.remove(laser, tracer); return false; }
+      }
+      return true;
+    });
+  }
+}
+const redFill = new THREE.MeshBasicMaterial({color:0xff2020, transparent:true, opacity:0.35, depthWrite:false});
+const redRing = new THREE.MeshBasicMaterial({color:0xff3030, transparent:true, depthWrite:false});
+function strike(kind) {
+  const meteor = kind === 'meteor', T = meteor ? 3 : 1.6, r = meteor ? 3.3 : 2.2;
+  banner(tr(meteor ? 'bMeteor' : 'bBolt'));
+  const x = Math.max(-ROAD + 1, Math.min(ROAD - 1, px + (R() - 0.5) * 2)), LOCK = 0.7, OFF = new V3(40, 140, -20);
+  const ring = add(new THREE.Mesh(new THREE.RingGeometry(r - 0.25, r, 40), redRing.clone())), fill = add(new THREE.Mesh(new THREE.CircleGeometry(r, 40), redFill));
+  ring.rotation.x = fill.rotation.x = -PI / 2;
+  const at = new V3(), from = new V3();
+  let s, rock, t = 0, fx;
+  if (meteor) { rock = add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.3, 1), std(0x2a1a10, 0.9, 0, {emissive:0xff5a1a, emissiveIntensity:1.2}))); rock.add(glow(0xff7a30, 9)); }
+  haz.push(dt => {
+    t += dt;
+    if (t < T) {
+      if (t < T - LOCK || s === undefined) { // 最後の LOCK 秒までは、自分が着く地点を追いかけてくる（速さを変えても無駄）
+        s = ps + v * (T - t); toWorld(s, x, 0, at); from.copy(at).add(OFF);
+        ring.position.copy(at).y = 0.06; fill.position.copy(at).y = 0.06;
+      }
+      fill.scale.setScalar(t / T); ring.material.opacity = 0.5 + 0.5 * Math.sin(t * 25);
+      if (rock) { rock.position.lerpVectors(from, at, t / T); rock.rotation.x += dt * 3; }
+      return true;
+    }
+    if (!fx) {
+      scene.remove(ring, fill, rock);
+      if (meteor) {
+        fx = add(new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), new THREE.MeshBasicMaterial({color:0xff8a3a, transparent:true, blending:THREE.AdditiveBlending, depthWrite:false})));
+        fx.position.copy(at); snd('boom'); flash('#ff8a3a', 0.6); shake = 1.2;
+        const crater = add(new THREE.Mesh(new THREE.CircleGeometry(r * 0.9, 24), std(0x0a0908, 1))); crater.rotation.x = -PI / 2; crater.position.copy(at).y = 0.05;
+      } else {
+        const pts = []; let px2 = at.x, pz = at.z;
+        for (let y = 70; y > 0; y -= 7) { pts.push(new V3(px2, y, pz)); px2 += (R() - 0.5) * 3; pz += (R() - 0.5) * 3; }
+        pts.push(at.clone());
+        fx = add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0xffffff, transparent:true})));
+        fx.add(glow(0xbfd8ff, 14)); fx.children[0].position.copy(at).y = 1;
+        bolt = 1; flash('#ffffff', 0.8); snd('thunder'); shake = 0.6;
+      }
+      if (Math.hypot(s - ps, x - px) < r) end(kind, Math.floor(ps));
+    }
+    const k = (t - T) / 0.8;
+    if (meteor) { fx.scale.setScalar(1 + k * r * 1.6); fx.material.opacity = 1 - k; } else fx.material.opacity = 1 - k * 3;
+    if (k >= 1) { scene.remove(fx); return false; }
+    return true;
+  });
+}
+function truck() {
+  banner(tr('bTruck'));
+  const g = add(makeCar(0xe8e8e8)); g.scale.set(1.35, 1.8, 2); let s = ps + 190, honked = false;
+  const x = R() < 0.5 ? Math.max(-ROAD + 1.2, Math.min(ROAD - 1.2, px)) : (R() * 2 - 1) * (ROAD - 1.2); // 半分は今の位置、半分は道のどこか（端や真ん中も）
+  haz.push(dt => {
+    s -= 26 * dt; toWorld(s, x, 0, g.position); g.rotation.y = heading(s) + PI;
+    if (!honked && s - ps < 80) { honked = true; snd('horn'); }
+    if (Math.abs(s - ps) < 4.6 && Math.abs(x - px) < 1.9) end('truck', Math.floor(ps));
+    if (s < ps - 30) { scene.remove(g); return false; }
+    return true;
+  });
+}
+function downpour() { banner(tr('bRain')); boost = 7; }
+const EVENTS = [gunfire, () => strike('meteor'), () => strike('bolt'), truck, downpour, gunfire];
 
 function update(dt) {
   const left = keys.arrowleft || keys.a || touch < 0, right = keys.arrowright || keys.d || touch > 0;
   const input = (right ? 1 : 0) - (left ? 1 : 0);
   steer += (input - steer) * Math.min(1, dt * 8);
-  const target = keys.arrowup || keys.w ? 13 : keys.arrowdown || keys.s ? 2.5 : 7.5;
-  v += (target - v) * Math.min(1, dt * 1.4);
+  const target = keys.arrowup || keys.w ? 13 : keys.arrowdown || keys.s ? 6 : 9;
+  v += (target - v) * Math.min(1, dt * 1.6);
   ps += v * dt;
-  px = Math.max(-ROAD + 0.5, Math.min(ROAD - 0.5, px + steer * 4.5 * dt));
+  px = Math.max(-ROAD + 0.5, Math.min(ROAD - 0.5, px + steer * 4.8 * dt));
   const prog = ps / GOAL;
   time += dt;
-  if (RAIN) RAIN.gain.value = 0.04 + 0.22 * Math.min(1, prog);
-  for (spawnAcc += dt * (2 + 10 * prog); spawnAcc >= 1; spawnAcc--) spawnDrop();
-  for (const d of drops) {
-    if (!d.on) continue;
-    d.y -= d.vy * dt; d.m.position.y = d.y;
-    d.r.material.opacity = 0.15 + 0.7 * (1 - d.y / d.y0);
-    if (d.y < 1.8 && Math.abs(d.s - ps) < 0.4 && Math.abs(d.x - px) < 0.4) {
-      if (!hits) dryAt = Math.floor(ps);
-      hits++; snd('splash'); d.on = d.m.visible = d.r.visible = false;
-      $('flash').style.transition = 'none'; $('flash').style.opacity = 0.45;
-      requestAnimationFrame(() => { $('flash').style.transition = 'opacity .5s'; $('flash').style.opacity = 0; });
+  if (RAIN) RAIN.gain.value = 0.06 + 0.2 * Math.min(1, prog) + (boost ? 0.12 : 0);
+
+  boost = Math.max(0, boost - dt);
+  while (nextRow < ps + 50 && nextRow < GOAL - 15) { spawnRow(nextRow, prog); nextRow += (13 - 5 * prog) * (boost ? 0.6 : 1) + R() * 3; }
+  inv = Math.max(0, inv - dt);
+  if (hits && (dryT += dt) >= DRY) hits = 0; // しばらく雨に当たらなければ乾く
+  for (const c of cols) {
+    if (!c.on) continue;
+    c.t += dt;
+    const raining = c.t > WARN;
+    c.r.material.opacity = raining ? 0.95 : 0.15 + 0.6 * c.t / WARN;
+    if (raining) for (c.acc += dt; c.acc > 0.14; c.acc -= 0.14) dropAt(c.s, c.x);
+    if (raining && !inv && Math.abs(c.s - ps) < 0.45 && Math.abs(c.x - px) < 0.55) {
+      if (!total) dryAt = Math.floor(ps);
+      total++; hits++; inv = 1.2; dryT = 0; flash('#4aa3ff', 0.5); snd('splash');
       if (hits >= LIVES) return end('soaked', Math.floor(ps), LIVES);
-    } else if (d.y <= 0 || d.s < ps - 5) d.on = d.m.visible = d.r.visible = false;
+    }
+    if (c.s < ps - 3) c.on = c.r.visible = false;
   }
+  drops.forEach((d, i) => {
+    if (d.on && (d.p.y -= 16 * dt) < 0) d.on = false;
+    const show = d.on && d.p.distanceToSquared(camera.position) > 4; // 目の前2m以内は描かない（画面をふさぐため）
+    dummy.position.copy(d.p); dummy.rotation.set(0, 0, 0); dummy.scale.set(show ? 1 : 0, show ? 2.6 : 0, show ? 1 : 0);
+    dummy.updateMatrix(); dropIM.setMatrixAt(i, dummy.matrix);
+  });
+  dropIM.instanceMatrix.needsUpdate = true;
+
 
   for (const k of cars) {
     k.s += k.v * dt;
-    if (k.v < 0 && k.s < ps - 20) k.s = ps + 160 + R() * 120;
+    if (k.v < 0 && k.s < ps - 20) k.s = ps + 150 + R() * 120;
     toWorld(k.s, k.x, 0, k.m.position);
-    k.m.rotation.y = heading(k.s) + (k.v < 0 ? Math.PI : 0);
+    k.m.rotation.y = heading(k.s) + (k.v < 0 ? PI : 0);
     k.m.visible = k.s < L;
     if (Math.abs(k.s - ps) < 2.3 && Math.abs(k.x - px) < 1.3) return end('crash', Math.floor(ps));
   }
 
-  if (ps >= GOAL) {
-    const s = Math.round(time);
-    hits ? end('goal', s, hits) : end('perfect', s);
-  }
+  if ((evT -= dt) <= 0 && ps < GOAL - 60) { EVENTS[R() * EVENTS.length | 0](); evT = 10 - 5 * prog + R() * 5; }
+  haz = haz.filter(h => h(dt));
+  if (state !== 'play') return;
+
+  if (ps >= GOAL) { const s = Math.round(time); total ? end('goal', s, total) : end('perfect', s); }
 }
 
-function render() {
+function render(dt) {
+  // 遠くの雷（演出のみ）
+  if ((ambT -= dt) <= 0) { bolt = 0.7; flash('#dfe8ff', 0.35); setTimeout(() => snd('thunder'), 600 + R() * 1500); ambT = 6 + R() * 10; }
+  bolt = Math.max(0, bolt - dt * 3);
+  hemi.intensity = 0.35 + bolt * 2.5;
+  const f = $('flash'); f.style.opacity = Math.max(0, f.style.opacity - dt * 2.2);
+  // 背景の雨
+  const fall = 30 * dt;
+  for (let i = 1; i < RN * 6; i += 6) { rp[i] -= fall; rp[i + 3] -= fall; if (rp[i] < -2) { rp[i] += 24; rp[i + 3] += 24; } }
+  rainG.attributes.position.needsUpdate = true;
+  rainL.material.opacity = boost ? 0.6 : 0.3;
+
   toWorld(ps, px, 1.5, camera.position);
+  shake = Math.max(0, shake - dt * 1.5);
+  camera.position.x += (R() - 0.5) * shake * 0.4; camera.position.y += (R() - 0.5) * shake * 0.3;
+  rainL.position.copy(camera.position);
   camera.lookAt(toWorld(ps + 6, px + steer * 0.8, 1.25, tmp));
   camera.rotateZ(-steer * 0.08);
   bars.rotation.y = -steer * 0.35;
@@ -381,7 +644,7 @@ function render() {
   $('dist').textContent = `${Math.floor(Math.min(ps, GOAL))}m / ${Math.floor(GOAL)}m`;
   $('bar').firstChild.style.width = Math.min(100, ps / GOAL * 100) + '%';
   $('spd').textContent = `${Math.round(v * 3.6)} km/h`;
-  $('wet').textContent = tr('wet')(hits, LIVES);
+  $('wet').textContent = tr('wet')(hits, LIVES, Math.ceil(DRY - dryT));
   renderer.render(scene, camera);
 }
 
@@ -391,7 +654,7 @@ reset(); drawCard(); showTitle();
 renderer.setAnimationLoop(t => {
   const dt = Math.min(0.05, (t - last) / 1000 || 0); last = t;
   if (state === 'play') update(dt);
-  render();
+  render(dt);
 });
 }
 if ('serviceWorker' in navigator && location.protocol === 'https:') addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
